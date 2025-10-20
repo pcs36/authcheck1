@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User{
+  id Int @default(autoincrement()) @unique @id
+  first_name String
+  middle_name String
+  last_name String
+  contact_no String
+  email_id String @unique
+  status Int
+  is_deleted Int
+  salary Int
+  isBlock Boolean @default(false) 
+  password String
+  image_path String  @default("defaultUser.png")
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  userBank Bank_details?
+  userPost Posts[]
+}
+
+model Bank_details{
+  id Int @default(autoincrement()) @unique @id
+  user_id Int @unique //foreign key
+  bank_ac_number String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  user User @relation (fields:[user_id], references: [id])
+}
+
+model Posts {
+  post_id Int @id @default(autoincrement())
+  created_at DateTime? @default(now())
+  title String @db.VarChar(256)
+  content String
+  user_id Int //foreign key
+  user User @relation(fields: [user_id], references: [id])
+}
